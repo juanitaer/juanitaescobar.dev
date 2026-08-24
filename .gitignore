@@ -1,0 +1,58 @@
+# Dependencies and generated builds
+node_modules/
+dist/
+dist-ssr/
+build/
+output/
+tmp/
+coverage/
+
+# Environment and local configuration
+.env
+.env.*
+!.env.example
+*.local
+
+# Logs and local preview artifacts
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+.codex*
+*preview*.log
+qa/
+QA/
+previews/
+
+# Production archives and generated exports
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+
+# Private working material that is not part of the portfolio source
+cv/
+linkedin-featured-previews/
+linkedin-banner*.png
+scripts/prepare_linkedin_banner.py
+scripts/prepare_linkedin_featured_covers.py
+src/assets/projects/criador-dashboard.webp
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.tmp
+*.temp
+*.bak

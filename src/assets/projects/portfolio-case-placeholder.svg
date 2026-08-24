@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title description">
+  <title id="title">Portfolio case study placeholder</title>
+  <desc id="description">Neutral lavender visual for a portfolio case study without client material.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8f5ff"/>
+      <stop offset="1" stop-color="#e6dcff"/>
+    </linearGradient>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M64 0H0V64" fill="none" stroke="#7c3aed" stroke-opacity=".08"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="900" rx="32" fill="url(#background)"/>
+  <rect width="1600" height="900" rx="32" fill="url(#grid)"/>
+  <circle cx="1310" cy="190" r="280" fill="#c4b5fd" fill-opacity=".4"/>
+  <path d="M1120 900 1600 420v480Z" fill="#8b5cf6" fill-opacity=".12"/>
+  <g fill="#2d2438">
+    <text x="120" y="375" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" letter-spacing="8">JUANITA ESCOBAR</text>
+    <text x="120" y="485" font-family="Arial, Helvetica, sans-serif" font-size="88" font-weight="800">CASE STUDY</text>
+    <text x="120" y="555" font-family="Arial, Helvetica, sans-serif" font-size="34">Websites &amp; Digital Products</text>
+  </g>
+  <text x="120" y="700" fill="#6d28d9" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700">juanitaescobar.dev</text>
+</svg>

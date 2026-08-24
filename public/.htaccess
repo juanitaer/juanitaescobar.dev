@@ -1,0 +1,17 @@
+DirectoryIndex index.html
+Options -MultiViews
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Never rewrite ACME/domain-verification resources.
+  RewriteRule ^\.well-known(?:/|$) - [L]
+
+  # Serve existing files and directories normally.
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # SPA fallback for /es, /en and any client-side route.
+  RewriteRule ^ index.html [L]
+</IfModule>

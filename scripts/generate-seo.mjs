@@ -1,5 +1,7 @@
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import en from '../src/locales/en.js'
+import es from '../src/locales/es.js'
 
 const outputDirectory = resolve('dist')
 const productionEnvPath = resolve('.env.production')
@@ -9,9 +11,53 @@ const productionEnv = existsSync(productionEnvPath)
       return [line.slice(0, separator).trim(), line.slice(separator + 1).trim()]
     }))
   : {}
-const siteUrl = String(process.env.VITE_SITE_URL || productionEnv.VITE_SITE_URL || '').trim().replace(/\/$/, '')
+const siteUrl = String(process.env.VITE_SITE_URL || productionEnv.VITE_SITE_URL || 'https://juanitaescobar.dev').trim().replace(/\/$/, '')
+const socialImage = String(process.env.VITE_SOCIAL_IMAGE_URL || productionEnv.VITE_SOCIAL_IMAGE_URL || `${siteUrl}/social/juanita-escobar-portfolio-og.png`).trim()
 const sitemapPath = resolve(outputDirectory, 'sitemap.xml')
 const robotsPath = resolve(outputDirectory, 'robots.txt')
+const builtIndexPath = resolve(outputDirectory, 'index.html')
+
+const localeMetadata = {
+  es: { ...es.seo, alternateLocale: en.seo.ogLocale },
+  en: { ...en.seo, alternateLocale: es.seo.ogLocale },
+}
+
+function replaceMeta(html, selector, value) {
+  const pattern = new RegExp(`(<meta\\s+${selector}\\s+content=")[^"]*("\\s*/?>)`, 'i')
+  if (!pattern.test(html)) throw new Error(`Missing metadata tag: ${selector}`)
+  return html.replace(pattern, `$1${value}$2`)
+}
+
+function replaceLink(html, rel, hrefLang, href) {
+  const languagePart = hrefLang ? `\\s+hreflang="${hrefLang}"` : ''
+  const pattern = new RegExp(`(<link\\s+rel="${rel}"${languagePart}\\s+href=")[^"]*("\\s*/?>)`, 'i')
+  if (!pattern.test(html)) throw new Error(`Missing link tag: ${rel}${hrefLang ? `:${hrefLang}` : ''}`)
+  return html.replace(pattern, `$1${href}$2`)
+}
+
+function createLocaleHtml(template, language) {
+  const metadata = localeMetadata[language]
+  const canonicalUrl = `${siteUrl}/${language}`
+  let html = template
+    .replace(/<html\s+lang="[^"]+">/i, `<html lang="${language}">`)
+    .replace(/<title>[^<]*<\/title>/i, `<title>${metadata.title}</title>`)
+
+  html = replaceMeta(html, 'name="description"', metadata.description)
+  html = replaceMeta(html, 'property="og:title"', metadata.ogTitle)
+  html = replaceMeta(html, 'property="og:description"', metadata.ogDescription)
+  html = replaceMeta(html, 'property="og:locale"', metadata.ogLocale)
+  html = replaceMeta(html, 'property="og:locale:alternate"', metadata.alternateLocale)
+  html = replaceMeta(html, 'property="og:url"', canonicalUrl)
+  html = replaceMeta(html, 'property="og:image"', socialImage)
+  html = replaceMeta(html, 'name="twitter:title"', metadata.ogTitle)
+  html = replaceMeta(html, 'name="twitter:description"', metadata.ogDescription)
+  html = replaceMeta(html, 'name="twitter:image"', socialImage)
+  html = replaceLink(html, 'canonical', '', canonicalUrl)
+  html = replaceLink(html, 'alternate', 'es', `${siteUrl}/es`)
+  html = replaceLink(html, 'alternate', 'en', `${siteUrl}/en`)
+  html = replaceLink(html, 'alternate', 'x-default', `${siteUrl}/es`)
+  return html
+}
 
 const robots = ['User-agent: *', 'Allow: /']
 
@@ -42,3 +88,10 @@ if (siteUrl) {
 }
 
 writeFileSync(robotsPath, `${robots.join('\n')}\n`)
+
+const builtIndex = readFileSync(builtIndexPath, 'utf8')
+for (const language of Object.keys(localeMetadata)) {
+  const localeDirectory = resolve(outputDirectory, language)
+  mkdirSync(localeDirectory, { recursive: true })
+  writeFileSync(resolve(localeDirectory, 'index.html'), createLocaleHtml(builtIndex, language))
+}
